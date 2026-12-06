@@ -11,6 +11,7 @@ const { texto } = require('../utils/validacion');
 const { colBloqueado } = require('../config/esquema');
 const { exigirEsquemaMulti, errorSuspendida } = require('../middlewares/auth');
 const cobros = require('../utils/cobros');
+const limiteLogin = require('../utils/limiteLogin');
 
 // Datos publicos de la institucion del usuario (null para el SUPERADMIN).
 async function institucionDe(idInstitucion) {
@@ -32,6 +33,8 @@ async function login(req, res) {
   const contrasena = typeof req.body?.contrasena === 'string' ? req.body.contrasena : '';
   if (!email || !contrasena) throw new HttpError(400, 'Ingresá el email y la contraseña.');
 
+  // Límite de intentos fallidos: con el email o la conexión bloqueados no se verifica nada más.
+  limiteLogin.verificar(email, req.ip, res);
   await exigirEsquemaMulti();
   const rows = await query(
     `SELECT u.id_usuario, u.nombre, u.apellido, u.email, u.contrasena, r.nombre_rol, ${colBloqueado()} AS bloqueado,
@@ -45,11 +48,17 @@ async function login(req, res) {
   // Se indica en qué campo está el error: primero se valida el email y, solo si existe una
   // cuenta con ese email, se compara la contraseña.
   if (!u) {
+    limiteLogin.registrarFallo(email, req.ip);
     throw new HttpError(401, 'No hay ninguna cuenta con ese email. Revisá cómo lo escribiste.', { codigo: 'EMAIL_INEXISTENTE', campo: 'email' });
   }
   if (!(await verificarContrasena(contrasena, u.contrasena))) {
-    throw new HttpError(401, 'La contraseña es incorrecta.', { codigo: 'CONTRASENA_INCORRECTA', campo: 'contrasena' });
+    const quedan = limiteLogin.registrarFallo(email, req.ip);
+    // Al llegar al límite, este mismo intento ya informa el bloqueo.
+    if (quedan === 0) limiteLogin.verificar(email, req.ip, res);
+    const aviso = quedan <= 2 ? ` Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`} antes de que el ingreso se bloquee por unos minutos.` : '';
+    throw new HttpError(401, `La contraseña es incorrecta.${aviso}`, { codigo: 'CONTRASENA_INCORRECTA', campo: 'contrasena', intentos_restantes: quedan });
   }
+  limiteLogin.registrarExito(email);
   // Se informa el bloqueo solo con la contraseña correcta (no revela cuentas a terceros).
   if (Number(u.bloqueado)) {
     throw new HttpError(403, 'Tu cuenta está bloqueada. Consultá con el administrador del sistema.', { codigo: 'CUENTA_BLOQUEADA' });

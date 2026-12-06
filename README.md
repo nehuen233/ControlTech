@@ -143,6 +143,7 @@ Variables de `backend/.env` relacionadas con las instituciones:
 | `PAGOS_INTERVALO_MIN`, `PAGOS_AUTOMATICOS` | Cada cuántos minutos se revisan los pagos (60 por defecto); `PAGOS_AUTOMATICOS=no` desactiva la revisión automática. |
 | `PAGO_ALIAS`, `PAGO_CBU`, `PAGO_TITULAR`, `PAGO_LINK` | Datos para pagar que ven los administradores en Mi plan y en el login si están suspendidos. |
 | `PAGO_CONTACTO` | Email o WhatsApp para pagos; aparece en el mensaje de suspensión por falta de pago. |
+| `LOGIN_MAX_INTENTOS`, `LOGIN_BLOQUEO_MIN`, `LOGIN_MAX_INTENTOS_IP` | Límite de intentos fallidos del login: 5 fallos con un mismo email bloquean ese email 15 minutos; 100 fallos desde una misma conexión la bloquean. |
 
 `GET http://localhost:4000/api/health` responde `{"ok":true,"db":"conectada"}` si la conexión con MySQL funciona.
 
@@ -198,6 +199,7 @@ Son pruebas de integración contra la API y MySQL reales:
 - `api.test.js`: cada corrida crea **su propia institución** (por la API del SUPERADMIN), le carga
   los datos de demostración y prueba todas las funciones; al final verifica que ninguna otra
   institución cambió.
+- `login.test.js`: límite de intentos fallidos (bloqueo por email, aviso de intentos restantes, reinicio al ingresar bien).
 - `pagos.test.js`: cuotas sin duplicar, vencimiento, suspensión al pasar la gracia, reactivación al registrar el pago, suspensión manual que no se levanta sola, prueba sin cuotas y aislamiento (los colegios solo leen sus pagos).
 - `primeros-pasos.test.js`: alta de computadoras en lote (errores por fila, capacidad, aislamiento) y contraseña inicial generada.
 - `instituciones.test.js`: aislamiento entre dos instituciones A y B (listar, ver, crear, modificar
@@ -206,6 +208,20 @@ Son pruebas de integración contra la API y MySQL reales:
   descartable. Se omite si no hay `TEST_MYSQL_ADMIN_USER`.
 
 Las pruebas **agregan** instituciones y registros de prueba: ejecutarlas sobre una base de desarrollo.
+
+## Inicio de sesión
+
+- El login indica en qué campo está el error: si no hay cuenta con ese email, el error se marca
+  en el email; si el email existe y la contraseña no coincide, en la contraseña. Un botón con
+  un ojo muestra u oculta la contraseña.
+- **Límite de intentos fallidos**: después de 5 contraseñas incorrectas con el mismo email
+  (dentro de 15 minutos), el ingreso con ese email queda bloqueado 15 minutos, aunque después
+  se escriba la contraseña correcta. Cuando quedan 2 intentos o menos, el error lo avisa.
+  Ingresar bien reinicia la cuenta. Además, 100 fallos desde una misma conexión la bloquean.
+  Los valores se cambian en `backend/.env` y la cuenta se guarda en memoria: se reinicia al
+  reiniciar el backend.
+- Una cuenta bloqueada por el administrador o un colegio suspendido se informan solo con la
+  contraseña correcta.
 
 ## Roles y permisos (validados en Express)
 
