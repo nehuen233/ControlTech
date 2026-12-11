@@ -35,14 +35,18 @@ VALUES
 ('Laboratorio 5-2', 'Laboratorio del quinto piso para clases y actividades educativas con computadoras', 'Edificio principal del colegio', '5to piso', 'Ala Derecha', 15, 'Activo', NULL);
 
 -- 3. USUARIOS DE DEMOSTRACION
+-- Las contraseñas se guardan con bcrypt y no se publican: estos hashes son de claves
+-- aleatorias que nadie conoce. Para entrar, asigná una contraseña propia: la del
+-- administrador con un UPDATE (ver README, "Cambiar la contraseña del administrador") y
+-- las demás desde la pantalla Usuarios.
 
 INSERT INTO usuarios (nombre, apellido, email, contrasena, id_rol) VALUES
-('Juan', 'Perez', 'admin@controltech.com', 'Administrador1234', (SELECT id_rol FROM roles WHERE nombre_rol = 'ADMINISTRADOR')),
-('Carlos', 'Rodriguez', 'carlos@suiza26.edu', 'demo123', (SELECT id_rol FROM roles WHERE nombre_rol = 'TECNICO')),
-('Pedro', 'Lopez', 'pedro@suiza26.edu', 'demo123', (SELECT id_rol FROM roles WHERE nombre_rol = 'DOCENTE')),
-('Maria', 'Gonzalez', 'maria@suiza26.edu', 'demo123', (SELECT id_rol FROM roles WHERE nombre_rol = 'DOCENTE DE LABORATORIO')),
-('Diego', 'Sanchez', 'diego@suiza26.edu', 'demo123', (SELECT id_rol FROM roles WHERE nombre_rol = 'TECNICO')),
-('Sofia', 'Martinez', 'sofia@suiza26.edu', 'demo123', (SELECT id_rol FROM roles WHERE nombre_rol = 'DOCENTE DE LABORATORIO'));
+('Juan', 'Perez', 'admin@controltech.com', '$2b$10$fDhMgu63/1bGwNTlqMId/.1yF51XRacMQAI6Vt6B4NGzZO5qIx7ai', (SELECT id_rol FROM roles WHERE nombre_rol = 'ADMINISTRADOR')),
+('Carlos', 'Rodriguez', 'carlos@suiza26.edu', '$2b$10$dJ7bfAem1YsawcUrNOjXi.ayoDdzhbv1YTiMj9/Xog7ly5jEG4ojW', (SELECT id_rol FROM roles WHERE nombre_rol = 'TECNICO')),
+('Pedro', 'Lopez', 'pedro@suiza26.edu', '$2b$10$tgSGWIpyTYxAaS76pN7MWu3e2bC/9CjW6Gx3xYFc6XOaIbgvuI5r.', (SELECT id_rol FROM roles WHERE nombre_rol = 'DOCENTE')),
+('Maria', 'Gonzalez', 'maria@suiza26.edu', '$2b$10$RDDQiRXZ0sJFeuin3TNz0.fa5SX8YaiO/LWZISXTGGAyAhHMqY2Y.', (SELECT id_rol FROM roles WHERE nombre_rol = 'DOCENTE DE LABORATORIO')),
+('Diego', 'Sanchez', 'diego@suiza26.edu', '$2b$10$GpwOXWXqEpTdJs.b8uWc2O.XlfrA5.XtNZsnmN37Qij3HDmquOfx2', (SELECT id_rol FROM roles WHERE nombre_rol = 'TECNICO')),
+('Sofia', 'Martinez', 'sofia@suiza26.edu', '$2b$10$8atVfqBZoYjvCCrhOWHBce29JOhhrapUJhZTaJh03739G41WeqzKW', (SELECT id_rol FROM roles WHERE nombre_rol = 'DOCENTE DE LABORATORIO'));
 
 -- 4. ASIGNACION DE USUARIOS A LABORATORIOS
 -- Administrador: los seis laboratorios.
