@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { query } = require('../config/db');
 const { HttpError } = require('../utils/httpError');
-const { verificarContrasena, huellaContrasena } = require('../utils/password');
+const { verificarContrasena, hashContrasena, esHashBcrypt, huellaContrasena } = require('../utils/password');
 const { estado: esquema } = require('../config/esquema');
 const { emitirAdmins } = require('../utils/eventos');
 const { ROLES: R } = require('../utils/roles');
@@ -59,6 +59,18 @@ async function login(req, res) {
     throw new HttpError(401, `La contraseña es incorrecta.${aviso}`, { codigo: 'CONTRASENA_INCORRECTA', campo: 'contrasena', intentos_restantes: quedan });
   }
   limiteLogin.registrarExito(email);
+  // Contraseña guardada en texto plano (bases cargadas con scripts SQL viejos): se vuelve a
+  // guardar con bcrypt. La contraseña del usuario no cambia. El WHERE compara con el valor
+  // leído para no pisar un cambio hecho al mismo tiempo; si el UPDATE falla, el ingreso sigue.
+  if (!esHashBcrypt(u.contrasena)) {
+    try {
+      const hash = await hashContrasena(contrasena);
+      const r = await query('UPDATE usuarios SET contrasena = ? WHERE id_usuario = ? AND contrasena = ?', [hash, u.id_usuario, u.contrasena]);
+      if (r.affectedRows) u.contrasena = hash;
+    } catch (err) {
+      console.warn(`No se pudo guardar con bcrypt la contraseña del usuario ${u.id_usuario}: ${err.message}`);
+    }
+  }
   // Se informa el bloqueo solo con la contraseña correcta (no revela cuentas a terceros).
   if (Number(u.bloqueado)) {
     throw new HttpError(403, 'Tu cuenta está bloqueada. Consultá con el administrador del sistema.', { codigo: 'CUENTA_BLOQUEADA' });

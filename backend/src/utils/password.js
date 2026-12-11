@@ -3,9 +3,10 @@ const crypto = require('crypto');
 
 const BCRYPT_RE = /^\$2[aby]\$\d{2}\$/;
 
-// Las cuentas cargadas por los scripts SQL (incluido el administrador) guardan la
-// contrasena en texto plano. Se admiten ambos formatos para no modificar sus
-// credenciales; las cuentas nuevas siempre se guardan con bcrypt.
+// Bases cargadas con scripts SQL viejos pueden tener contraseñas en texto plano. Se admiten
+// ambos formatos para no dejar a nadie afuera, pero al ingresar con la contraseña correcta
+// el login la vuelve a guardar con bcrypt (ver authController). Las cuentas nuevas siempre
+// se guardan con bcrypt.
 async function verificarContrasena(ingresada, almacenada) {
   if (typeof ingresada !== 'string' || typeof almacenada !== 'string') return false;
   if (BCRYPT_RE.test(almacenada)) return bcrypt.compare(ingresada, almacenada);
@@ -15,6 +16,9 @@ async function verificarContrasena(ingresada, almacenada) {
 }
 
 const hashContrasena = (plano) => bcrypt.hash(plano, 10);
+
+// true si la contraseña guardada ya es un hash bcrypt (y no texto plano).
+const esHashBcrypt = (almacenada) => typeof almacenada === 'string' && BCRYPT_RE.test(almacenada);
 
 // Huella corta de la contraseña guardada: viaja en el token de sesion. Si el administrador
 // cambia la contraseña, la huella deja de coincidir y las sesiones anteriores se cierran.
@@ -28,4 +32,4 @@ function generarTemporal() {
   return `${elegir(letras, 4)}-${elegir(numeros, 4)}-${elegir(letras, 2)}`;
 }
 
-module.exports = { verificarContrasena, hashContrasena, huellaContrasena, generarTemporal };
+module.exports = { verificarContrasena, hashContrasena, esHashBcrypt, huellaContrasena, generarTemporal };

@@ -157,7 +157,23 @@ npm run db:check
 El comando indica la causa exacta y cómo resolverla. Para verificar además un usuario (por ejemplo, si el login devuelve 401):
 
 ```bash
-npm run db:check -- admin@controltech.com Administrador1234
+npm run db:check -- <email> <contraseña>
+```
+
+### Cambiar la contraseña del administrador
+
+La cuenta del administrador no se edita desde la pantalla Usuarios. Para asignarle una
+contraseña nueva, generá su hash con bcrypt (pide la contraseña, de 8 a 72 caracteres):
+
+```bash
+cd backend
+node -e "const b=require('bcryptjs');const rl=require('readline').createInterface({input:process.stdin,output:process.stdout});rl.question('Nueva contraseña: ',p=>{rl.close();b.hash(p,10).then(console.log)})"
+```
+
+y guardalo en MySQL (las sesiones abiertas de esa cuenta se cierran solas):
+
+```sql
+UPDATE usuarios SET contrasena = 'PEGAR_HASH' WHERE email = 'email-del-administrador';
 ```
 
 Los casos más comunes:
