@@ -1,8 +1,7 @@
 /* Estilo visual institucional de ControlTech ("Moderno"): azul petróleo, bordes amplios y
    sombras suaves. Solo cambia colores y formas; no toca estructura ni lógica.
-   Aplica en modo claro; el modo oscuro del sistema sigue con los colores de index.css. */
+   Se aplica tanto en modo claro como oscuro del sistema. */
 @media (prefers-color-scheme: light) {
-
 :root {
   --bg: #eef3f7; --surface: #ffffff; --surface-2: #f6f9fb; --border: #dbe4ec;
   --text: #14202e; --muted: #576779;
@@ -11,6 +10,14 @@
   --radius: 14px;
   --shadow: 0 4px 16px rgba(15, 23, 42, .06);
 }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #0891b2; --primary-hover: #06b6d4; --primary-soft: #12303b;
+    --sidebar: #0b1120; --radius: 14px;
+  }
+}
+
 :root .marca-logo { border-radius: 10px; background: linear-gradient(135deg, #0e7490, #22d3ee); }
 :root .sidebar { background: linear-gradient(180deg, #0f172a, #172033); }
 :root .sidebar nav a { border-radius: 10px; }
@@ -26,4 +33,8 @@
 :root .login-fondo { background: linear-gradient(160deg, #0f172a, #0e7490); }
 
 
+
+@media (prefers-color-scheme: dark) {
+  :root .panel, :root .tarjeta-dato { border-color: var(--border); }
+  :root .tarjeta-dato { box-shadow: inset 0 3px 0 var(--primary); }
 }
